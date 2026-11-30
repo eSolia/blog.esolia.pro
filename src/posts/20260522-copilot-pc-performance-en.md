@@ -1,12 +1,12 @@
 ---
-draft: true
+draft: false
 hot: false
 featured: false
 oldUrl: []
 lang: en
 id: 202603a-copilot-pc-performance
-date: 2026-05-22 08:12:00
-last_modified: 2026-07-07 10:39:00
+date: 2026-11-30 09:54:00
+last_modified: 2026-11-30 09:54:00
 title: Copilot app affects your PC performance
 description: >-
   If your PC has been feeling slow lately, Copilot might be the unexpected

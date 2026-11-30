@@ -1,12 +1,12 @@
 ---
-draft: true
+draft: false
 hot: false
 featured: false
 oldUrl: []
 lang: ja
 id: 202603a-copilot-pc-performance
-date: 2026-05-22 07:31:00
-last_modified: 2026-07-06 15:28:00
+date: 2026-11-30 09:53:00
+last_modified: 2026-11-30 09:54:00
 title: 最近PCが重いと思ったら「Copilot」を終了させよう
 description: >-
   PCが重い原因は、意外にもCopilotかもしれません。WindowsでCopilotがメモリやCPUに与える影響と、終了・無効化する方法をわかりやすく解説します。
