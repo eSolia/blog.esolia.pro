@@ -786,6 +786,16 @@ mark {
   opacity: calc(0.26 * var(--hero-scroll-fade, 1));
 }
 
+/* On post pages the strand is a trace from the category-coloured board, so it
+   takes the same `--section-hover` ink as `.hero-circuit--post` rather than
+   `--hero-ink`. The `--hero-ink` tie is a home-page idea anyway: there the
+   symbol is drawn in that ink, while posts show the full-colour brand mark.
+   light-dark() inside the token handles both themes, so no `.dark` colour
+   override is needed; the strand's own opacities still apply. */
+.hero-strand--post {
+  color: var(--section-hover);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-strand {
     display: none;
