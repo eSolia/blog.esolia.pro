@@ -13,8 +13,15 @@
 
     Purely decorative — aria-hidden, pointer-events: none, and it carries no
     information that is not also in the text. #}}
-<div class="hero-circuit{{ if bodyClass === " body-post" }}
-  hero-circuit--post{{ /if }}" aria-hidden="true">
+{{# The class is chosen in a `set` rather than inline in the attribute: an
+    inline `{{ if }}` there got line-wrapped into `bodyClass === " body-post"`
+    (leading space), which never matched, so the post variant silently never
+    applied from 6e8857b until #520. #}}
+{{ set isPost = bodyClass == "body-post" }}
+{{ set circuitClass = isPost
+  ? "hero-circuit hero-circuit--post"
+  : "hero-circuit" }}
+<div class="{{ circuitClass }}" aria-hidden="true">
   <svg width="100%" height="100%" preserveAspectRatio="xMaxYMin slice">
     <defs>
       <pattern
@@ -69,7 +76,11 @@
 
     It terminates in a pad, the way a real trace lands on a component, so the
     mark reads as something the board connects to. #}}
-<div class="hero-strand" aria-hidden="true">
+{{# Class chosen in a `set`, never inline in the attribute: `deno fmt` treats
+    the attribute as HTML and inserts a space after its opening quote, which
+    is exactly how the circuit's post condition broke. #}}
+{{ set strandClass = isPost ? "hero-strand hero-strand--post" : "hero-strand" }}
+<div class="{{ strandClass }}" aria-hidden="true">
   <svg
     viewBox="0 0 700 120"
     preserveAspectRatio="xMinYMid meet"
