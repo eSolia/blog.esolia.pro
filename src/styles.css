@@ -172,7 +172,12 @@
      minimum, and 20px read more like bold body copy than a title. The
      h1 box is 288px wide there, so 22px still wraps to two balanced
      lines with no overflow. The floor now holds to about 450px. */
-  --text-fluid-title: clamp(1.375rem, 0.7rem + 2.4vw, 3rem);
+  /* Floor raised again 1.375rem -> 1.75rem (2026-12-06, #520): the lede
+     paragraph under the title is 1.35rem (21.6px) on phones, so a 22px h1
+     barely outranked body copy and the page had no clear lead. 28px gives
+     a ~1.3x step over the lede. The preferred value is unchanged, so the
+     floor holds to about 700px and every size above that is as before. */
+  --text-fluid-title: clamp(1.75rem, 0.7rem + 2.4vw, 3rem);
   --text-fluid-title--line-height: 1.2;
 
   /* Card title: was a flat 18px at every width, phone to 27-inch display.
@@ -436,8 +441,8 @@ mark {
   - `color` drives the stroke, because the SVG paints with `currentColor`, so
     the light and dark variants are a one-line change each.
 
-  Hidden below `lg`: at narrow widths the headline wraps into the same corner
-  and the two fight. It is decoration, so dropping it beats shrinking it.
+  Below `lg` the headline wraps into the same corner, so small screens get a
+  compact variant (see "Small screens" below) instead of the full field.
 */
 .hero-circuit {
   position: absolute;
@@ -485,16 +490,19 @@ mark {
   opacity: 0.13;
 }
 
-/* Singleton post pages carry a calmer, category-tinted circuit field that
-   frames the post header and dissolves smoothly as the reader scrolls into
-   the article body (`--hero-scroll-fade`), leaving clean paper behind prose. */
+/* Singleton post pages carry a calmer circuit field in the post's category
+   colour that frames the post header and dissolves smoothly as the reader
+   scrolls into the article body (`--hero-scroll-fade`), leaving clean paper
+   behind prose.
+
+   The traces use `--section-hover`, the category's deep shade (-700 in light,
+   -300 in dark, via light-dark()), so the board matches the category chip
+   under the title. It used to be 58% navy with 42% accent, which at this
+   opacity read as grey-blue for every category (2026-12-06, #520). The -500
+   accent itself was too pale on white at under 20% opacity. */
 .hero-circuit--post {
   height: min(36rem, 100%);
-  color: color-mix(
-    in oklab,
-    var(--color-esoliablue-900) 58%,
-    var(--section-accent)
-  );
+  color: var(--section-hover);
   opacity: calc(0.09 * var(--hero-scroll-fade, 1));
   --hero-circuit-fade: radial-gradient(
     circle 48rem at 100% 0%,
@@ -508,12 +516,69 @@ mark {
 }
 
 .dark .hero-circuit--post {
-  color: color-mix(
-    in oklab,
-    var(--color-esoliablue-300) 52%,
-    var(--section-accent)
-  );
+  color: var(--section-hover);
   opacity: calc(0.12 * var(--hero-scroll-fade, 1));
+}
+
+/* Small screens: the same board, pulled tight into the corner.
+
+   Desktop hides the field below `lg` because the headline wraps into the
+   corner it occupies. Rather than drop it entirely, phones and tablets get a
+   compact version: a short box, a much smaller fade radius so the traces
+   dissolve before they reach the middle of the title, and the tile scaled
+   down so the corner holds several cells of fine detail rather than one or
+   two coarse ones. It frames the right end of the title and fades out with
+   `--hero-scroll-fade` as you scroll, exactly like the desktop field.
+
+   It starts BELOW the nav (`top: 5rem`, the nav bar's h-20) rather than at
+   the sheet's corner: the bar is translucent with a 12px backdrop blur, and
+   blurred 1px traces simply vanish, so the first 80px of the field was
+   invisible. Opacity runs higher than desktop for the same reason in reverse:
+   the field is small, and at desktop strength it did not register at all.
+
+   The strand to the logo stays desktop-only: on phones the symbol is in the
+   nav bar, and there is no run of open paper for it to cross. */
+@media (max-width: 1023.98px) {
+  .hero-circuit {
+    display: block;
+    top: 5rem;
+    width: 100%;
+    height: min(22rem, 100%);
+    opacity: calc(0.16 * var(--hero-scroll-fade, 1));
+    --hero-circuit-fade: radial-gradient(
+      circle 22rem at 100% 0%,
+      #000 0%,
+      #000 18%,
+      rgb(0 0 0 / 60%) 40%,
+      rgb(0 0 0 / 28%) 60%,
+      rgb(0 0 0 / 8%) 80%,
+      transparent 96%
+    );
+  }
+
+  /* Draw the tile at 3/4 size: render the SVG oversized and scale it back
+     down from the top-right corner, so the pattern stays crisp vector art
+     and the corner anchor does not move. */
+  .hero-circuit > svg {
+    width: calc(100% / 0.75);
+    height: calc(100% / 0.75);
+    transform: scale(0.75);
+    transform-origin: 100% 0;
+    margin-left: calc(100% - 100% / 0.75);
+  }
+
+  .hero-circuit--post {
+    height: min(20rem, 100%);
+    opacity: calc(0.18 * var(--hero-scroll-fade, 1));
+  }
+
+  .dark .hero-circuit {
+    opacity: calc(0.18 * var(--hero-scroll-fade, 1));
+  }
+
+  .dark .hero-circuit--post {
+    opacity: calc(0.2 * var(--hero-scroll-fade, 1));
+  }
 }
 
 /* The artwork is inert decoration, but it still adds visual noise. Honour a
