@@ -1,4 +1,4 @@
-import { loadVendorScript } from "hibana/utils/dom_utils.ts";
+import { initAnalytics } from "./analytics.js";
 import { initM3Ripples } from "./_m3_flourishes.js";
 
 initM3Ripples();
@@ -282,13 +282,8 @@ if (document.readyState === "loading") {
 //import Comments from "./comments.js";
 //customElements.define("mastodon-comments", Comments);
 
-// Load Fathom Analytics script with data-site attribute and defer
-loadVendorScript("https://cdn.usefathom.com/script.js", {
-  "data-site": "OIXGEUHR",
-  "defer": "",
-}, function () {
-  console.log("Fathom Analytics loaded with defer and data-site attribute");
-});
+// Fathom: the esolia.co.jp site, plus the blog's events. See analytics.js.
+initAnalytics();
 
 // Handle keydown event for anchor tags with role="button"
 const buttons = document.querySelectorAll('a[role="button"]');
