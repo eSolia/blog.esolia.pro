@@ -8,8 +8,7 @@ id: 202603a-copilot-pc-performance
 date: 2026-11-30 09:53:00
 last_modified: 2026-11-30 09:54:00
 title: 最近PCが重いと思ったら「Copilot」を終了させよう
-description: >-
-  PCが重い原因は、意外にもCopilotかもしれません。WindowsでCopilotがメモリやCPUに与える影響と、終了・無効化する方法をわかりやすく解説します。
+description: '新しいソフトも大きな更新もないのにPCが重い。調べると、メモリとCPUを圧迫していたのはCopilotアプリでした。起動時に立ち上がらないようにする手順と、WordやOutlookのCopilotはそのまま使えることを説明します。'
 image: /uploads/202603a-copilot-pc-performance-ja.png
 image_top: /uploads/202603a-copilot-pc-performance.png
 author: K.Y.
