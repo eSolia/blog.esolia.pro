@@ -7,11 +7,8 @@ lang: en
 id: 202603a-copilot-pc-performance
 date: 2026-11-30 09:54:00
 last_modified: 2026-11-30 09:54:00
-title: Copilot app affects your PC performance
-description: >-
-  If your PC has been feeling slow lately, Copilot might be the unexpected
-  cause. Learn how Copilot can impact CPU and memory usage on Windows, and how
-  to close or disable it to improve performance.
+title: 'PC running slow? Check whether Copilot starts with Windows'
+description: 'A slow PC with no new software: the Copilot app was eating memory and CPU. Stop it launching at startup, and keep using Copilot in Word and Outlook.'
 image: /uploads/202603a-copilot-pc-performance-en.png
 image_top: /uploads/202603a-copilot-pc-performance.png
 author: K.Y.

@@ -7,7 +7,7 @@ lang: en
 id: 202508e-notification-windows11
 date: 2025-12-18T06:28:52.786Z
 last_modified: 2026-03-02T16:18:00.000Z
-title: Windows 11 Notification Control Tips
+title: 'Windows 11 notification control tips'
 description: >-
   Boost your concentration and work efficiency by smartly controlling Windows 11
   notification settings! Learn how to block unnecessary alerts while ensuring

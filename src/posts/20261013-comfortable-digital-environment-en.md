@@ -7,13 +7,8 @@ lang: en
 id: 202509d-remote-environment
 date: 2026-10-13 00:00:00
 last_modified: 2026-09-16 12:00:00
-title: >-
-  Stay Focused While Working from Home! How to Create a Comfortable Digital
-  Environment
-description: >-
-  Struggling with eye strain, shoulder pain, or lack of focus while working from
-  home? Discover IT-based tips such as monitor setup, standing desks, and the
-  Pomodoro technique to create a “fatigue-free” workstyle.
+title: 'Work-from-home fatigue: fix your screen, posture and breaks'
+description: 'Eye strain, a stiff neck and fading focus often come from the setup, not the work. Fixes for your monitor, posture and breaks, with Windows 11 Focus Sessions.'
 image: /uploads/202509d-remote-environment-en.png
 image_top: /uploads/202509d-remote-environment.png
 author: Shiori
