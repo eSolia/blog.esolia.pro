@@ -133,7 +133,7 @@
       </div>
     </div>
     <!-- Container end -->
-    <script src="{{ script }}"></script>
+    {{ if script }}<script src="{{ script }}"></script>{{ /if }}
   </body>
   <!-- ===== base.vto LAYOUT END ===== -->
 </html>

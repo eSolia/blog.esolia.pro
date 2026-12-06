@@ -91,6 +91,7 @@
     <div class="flex justify-center gap-x-5 lg:gap-x-6 no-external-icon">
       <a
         class="group -m-1 p-1"
+        data-share="LinkedIn"
         aria-label="{{ i18n.social.linkedin_share }}"
         href="https://www.linkedin.com/shareArticle?mini=true&url={{ shareUrlEnc }}"
         target="_blank"
@@ -104,6 +105,7 @@
       </a>
       <a
         class="group -m-1 p-1"
+        data-share="Bluesky"
         aria-label="{{ i18n.social.bluesky_share }}"
         href="https://bsky.app/intent/compose?text={{ shareText }}&url={{ shareUrlEnc }}"
         target="_blank"
@@ -117,6 +119,7 @@
       </a>
       <a
         class="group -m-1 p-1"
+        data-share="X"
         aria-label="{{ i18n.social.twitter_share }}"
         href="https://x.com/intent/post?text={{ shareText }}&url={{ shareUrlEnc }}"
         target="_blank"
@@ -131,6 +134,7 @@
       {{# No target: a mailto link opens the mail client, not a page. #}}
       <a
         class="group -m-1 p-1"
+        data-share="Email"
         aria-label="{{ i18n.social.email_share }}"
         href="mailto:?subject={{ mailSubject }}&body={{ mailBody }}"
       ><img
