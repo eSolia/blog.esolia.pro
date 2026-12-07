@@ -5,11 +5,14 @@
 //                    (Turnstile-gated signup); delegate everything else to the
 //                    Static Assets binding so the site is served from _site/
 //                    exactly as before.
-//   2. scheduled() — once per day, push an empty commit to main via the
-//                    GitHub API. CF Workers Builds (already connected to
+//   2. scheduled() — once per day, push a commit to main via the GitHub
+//                    API. CF Workers Builds (already connected to
 //                    eSolia/blog.esolia.pro) sees the push and rebuilds.
 //                    This refreshes time-dependent build artefacts such as
-//                    `elapseddays` per post (computed in _config.ts).
+//                    `elapseddays` per post (computed in _config.ts), and the
+//                    list of posts that are hot from search data
+//                    (worker/hot-posts.ts). The commit is empty unless that
+//                    list changed.
 //
 // Manual one-time setup outside this file:
 //   - Create a fine-grained GitHub PAT scoped to eSolia/blog.esolia.pro only,
@@ -22,8 +25,18 @@
 //     contact-form Worker (shared appId 15331):
 //       deno run -A npm:wrangler@latest secret put DBFLEX_API_KEY_01
 //
+// The D1 binding SEARCH_INTEL_DB needs no setup: it is declared in
+// wrangler.jsonc, and the database belongs to esolia-2025.
+//
 // Minimal Cloudflare Workers types declared inline to avoid pulling in
 // @cloudflare/workers-types and dueling tsconfigs with the Lume Deno setup.
+
+import {
+  type D1Database,
+  HOT_POSTS_PATH,
+  queryHotPosts,
+  renderHotPostsFile,
+} from "./hot-posts.ts";
 
 interface Fetcher {
   fetch(request: Request): Promise<Response>;
@@ -51,6 +64,8 @@ interface Env {
   TURNSTILE_SECRET_KEY: string;
   DBFLEX_API_KEY_01: string;
   NEWSLETTER_LIMIT: RateLimiter;
+  /** esolia-2025's Search Console data. Read only, by the nightly cron. */
+  SEARCH_INTEL_DB: D1Database;
 }
 
 const REPO_OWNER = "eSolia";
@@ -87,7 +102,7 @@ export default {
   },
 
   scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): void {
-    ctx.waitUntil(triggerRebuild(env));
+    ctx.waitUntil(nightly(env));
   },
 };
 
@@ -658,7 +673,62 @@ async function handleSubOp(
   return subPage(loc, s.successTitle, s.success, "");
 }
 
-async function triggerRebuild(env: Env): Promise<void> {
+// ---------------------------------------------------------------------------
+// Nightly rebuild
+//
+// The rebuild always happens: a failure to refresh the hot posts must not
+// stop `elapseddays` and scheduled posts from updating. So the search data is
+// read first, the commit is pushed either way, and only then is a failed
+// refresh thrown, which marks this cron run as failed in Workers
+// observability instead of passing quietly. The previous list stays in the
+// repo until a later night succeeds.
+// ---------------------------------------------------------------------------
+
+const REBUILD_MESSAGE =
+  "chore: nightly rebuild trigger\n\nInfoSec: no security impact — empty commit fired by Worker cron to refresh time-dependent build artefacts.";
+
+async function nightly(env: Env): Promise<void> {
+  let hotPosts: string[] | null = null;
+  let hotError: string | null = null;
+  try {
+    hotPosts = await queryHotPosts(env.SEARCH_INTEL_DB);
+  } catch (error) {
+    hotError = error instanceof Error ? error.message : String(error);
+  }
+
+  await triggerRebuild(env, hotPosts);
+
+  if (hotError) {
+    throw new Error(`hot posts not refreshed: ${hotError}`);
+  }
+}
+
+function hotPostsMessage(posts: readonly string[]): string {
+  const list = posts.length
+    ? posts.map((path) => `- ${path}`).join("\n")
+    : "(none: no post reached the threshold)";
+  return [
+    "chore(data): refresh hot posts from search data",
+    "",
+    "The nightly cron found a different set of posts that are hot from Search Console clicks, and rebuilt the site with it.",
+    "",
+    list,
+    "",
+    "InfoSec: no security impact — post paths only, no traffic figures; written by the blog Worker cron from esolia-2025's search data.",
+  ].join("\n");
+}
+
+/**
+ * Push one commit to main. With `hotPosts`, the commit carries
+ * HOT_POSTS_PATH rewritten from it; git trees are content-addressed, so an
+ * unchanged list gives back the parent's tree and the commit stays empty, with
+ * the same message as before this list existed. With null, the file is left
+ * as it is.
+ */
+async function triggerRebuild(
+  env: Env,
+  hotPosts: readonly string[] | null,
+): Promise<void> {
   const ghHeaders = {
     "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
     "User-Agent": USER_AGENT,
@@ -688,13 +758,36 @@ async function triggerRebuild(env: Env): Promise<void> {
   }
   const parent = (await commitResp.json()) as { tree: { sha: string } };
 
+  let treeSha = parent.tree.sha;
+  if (hotPosts) {
+    const treeResp = await fetch(`${apiBase}/git/trees`, {
+      method: "POST",
+      headers: { ...ghHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        base_tree: parent.tree.sha,
+        tree: [{
+          path: HOT_POSTS_PATH,
+          mode: "100644",
+          type: "blob",
+          content: renderHotPostsFile(hotPosts),
+        }],
+      }),
+    });
+    if (!treeResp.ok) {
+      throw new Error(
+        `create tree failed: ${treeResp.status} ${await treeResp.text()}`,
+      );
+    }
+    treeSha = ((await treeResp.json()) as { sha: string }).sha;
+  }
+  const hotChanged = hotPosts !== null && treeSha !== parent.tree.sha;
+
   const createResp = await fetch(`${apiBase}/git/commits`, {
     method: "POST",
     headers: { ...ghHeaders, "Content-Type": "application/json" },
     body: JSON.stringify({
-      message:
-        "chore: nightly rebuild trigger\n\nInfoSec: no security impact — empty commit fired by Worker cron to refresh time-dependent build artefacts.",
-      tree: parent.tree.sha,
+      message: hotChanged ? hotPostsMessage(hotPosts) : REBUILD_MESSAGE,
+      tree: treeSha,
       parents: [parentSha],
       author: {
         name: "blog-esolia-pro-cron",
@@ -720,5 +813,9 @@ async function triggerRebuild(env: Env): Promise<void> {
       `update ref failed: ${updateResp.status} ${await updateResp.text()}`,
     );
   }
-  console.log(`Triggered rebuild via empty commit ${newCommit.sha}`);
+  console.log(
+    hotChanged
+      ? `Triggered rebuild with new hot posts via commit ${newCommit.sha}`
+      : `Triggered rebuild via empty commit ${newCommit.sha}`,
+  );
 }

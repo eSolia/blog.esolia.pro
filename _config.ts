@@ -11,6 +11,11 @@ import { enUS } from "npm:date-fns@^4.1.0/locale/en-US";
 import { ja } from "npm:date-fns@^4.1.0/locale/ja";
 import { getGitDate } from "lume/core/utils/date.ts";
 import { normalizeByline } from "./scripts/byline.ts";
+import {
+  articleKey,
+  hotArticleKeys,
+  parseHotPostsFile,
+} from "./scripts/hot.ts";
 // import { time } from "node:console";
 // import { getCurrentVersion } from "lume/core/utils/lume_version.ts";
 import jsonLd from "lume/plugins/json_ld.ts";
@@ -1165,6 +1170,42 @@ site.preprocess([".md"], (pages) => {
         ? `${minutes} 分`
         : `${minutes} min`;
     }
+  }
+});
+
+// The "hot" badge (人気 / Hot), on post lists and the post header.
+//
+// A post is hot when its article is among the top posts by Search Console
+// clicks (data/hot-posts.json, rewritten by the blog Worker's nightly cron),
+// or when an editor set `hot: true` in its front matter. Either language
+// version being hot makes both hot. The rules live in scripts/hot.ts and
+// worker/hot-posts.ts.
+//
+// The file is read once, at startup, so the CMS preview shows the list as it
+// was when the CMS started.
+const searchHotPosts = parseHotPostsFile(
+  await Deno.readTextFile(new URL("./data/hot-posts.json", import.meta.url)),
+);
+
+// Lume calls this once per batch: every page on a full build, then again for
+// pages added later (an empty batch on a full build; just the edited page in
+// the CMS preview). Translations are linked across `allPages`, so a lone
+// edited page still sees its other language version.
+site.preprocess([".md"], (pages, allPages) => {
+  const batch = pages.filter((page) => page.data.type === "post");
+  if (!batch.length) return;
+  const { keys, unmatched } = hotArticleKeys(
+    allPages.filter((page) => page.data.type === "post").map((page) =>
+      page.data
+    ),
+    searchHotPosts,
+  );
+  for (const page of batch) {
+    const key = articleKey(page.data);
+    page.data.hot = key !== null && keys.has(key);
+  }
+  for (const path of unmatched) {
+    console.warn(`[hot] data/hot-posts.json lists ${path}, which is no post`);
   }
 });
 
