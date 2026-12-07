@@ -1,6 +1,6 @@
 ---
 draft: false
-hot: true
+hot: false
 featured: false
 lang: ja
 id: 202503g-admin-asked-ai

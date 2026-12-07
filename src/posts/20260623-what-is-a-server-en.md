@@ -1,6 +1,6 @@
 ---
 draft: false
-hot: true
+hot: false
 featured: false
 oldUrl: []
 lang: en
