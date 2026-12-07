@@ -34,9 +34,12 @@
             {{# Inline after the title's last word, not absolutely positioned:
                 this span is inline-block, so once a title wraps it is as wide
                 as the column, and a badge pinned to its right edge sat past
-                the column (off screen on phones). #}}
+                the column (off screen on phones). Dark text on amber, as on
+                the post-header badge (post-details.vto): white on amber-500
+                is 1.7:1, under the 4.5:1 WCAG AA needs for text this small;
+                amber-950 is 5.6:1. #}}
             {{ if post.hot }}<span
-                class="ml-1.5 inline-block whitespace-nowrap align-text-top bg-esoliaamber-500 text-white text-[0.6rem] font-semibold px-2 py-1 rounded-full rotate-12"
+                class="ml-1.5 inline-block whitespace-nowrap align-text-top bg-esoliaamber-500 ring-1 ring-esoliaamber-900/30 ring-inset text-esoliaamber-950 text-[0.6rem] font-semibold px-2 py-1 rounded-full rotate-12"
               >
                 {{ i18n.post.hot }}
               </span>{{ /if }}
