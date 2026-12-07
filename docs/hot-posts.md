@@ -16,8 +16,11 @@ hot posts, newest first, and disappears when none is hot
 
 A post is hot when either of these is true:
 
-- **Search data.** It is one of the 3 posts with the most Google search
-  clicks over the last 28 days of data, with at least 10 clicks.
+- **Search data, leading.** It is one of the 3 posts with the most Google
+  search clicks over the last 28 days of data, with at least 10 clicks.
+- **Search data, rising.** It is one of the 2 other posts whose clicks grew
+  the most: at least 10 clicks in the last 14 days, and at least twice its
+  clicks in the 14 days before. A post with no clicks before needs only the 10.
 - **By hand.** An editor ticked **ホット Hot** in the CMS, which writes
   `hot: true` to its front matter.
 
@@ -27,6 +30,12 @@ by their front matter `id`.
 
 Clicks count, not impressions. An impression means the post was listed in
 results; a click means someone chose it, which is what "人気" claims.
+
+The rising route is there because the leaders change slowly. The same three
+how-tos have led since the data starts, and a post people have only just
+started finding would need weeks to catch up. Rising posts get the same badge;
+`data/hot-posts.json` lists them under `rising` as well as in `posts`, and the
+cron's commit message marks them `(rising)`.
 
 ## Where the data comes from
 
@@ -49,7 +58,8 @@ flowchart LR
 2. The blog Worker's nightly cron (17:00 UTC, 02:00 JST) already pushes a commit
    to `main` to rebuild the site. Before it does, it reads the search data
    (`worker/hot-posts.ts`) and writes the hot posts' paths to
-   `data/hot-posts.json`. When the list is unchanged, the commit is the same
+   `data/hot-posts.json`: all of them under `posts`, which is what the build
+   reads, and the rising ones again under `rising`. When the list is unchanged, the commit is the same
    empty "nightly rebuild trigger" commit as before.
 3. The build reads the file, adds the posts marked `hot: true`, and links the
    language versions (`scripts/hot.ts`, called from `_config.ts`).
@@ -77,12 +87,18 @@ post should never show the badge, that's a new rule to add to
 
 The numbers are in `HOT_RULE` in `worker/hot-posts.ts`:
 
-| Setting          | Default | Meaning                                        |
-| ---------------- | ------- | ---------------------------------------------- |
-| `limit`          | 3       | Most posts hot from search at once             |
-| `windowDays`     | 28      | Days of data counted, ending on the latest day |
-| `minClicks`      | 10      | Fewest clicks in the window that count         |
-| `maxDataAgeDays` | 7       | Older data than this means the ingest stopped  |
+| Setting            | Default | Meaning                                                     |
+| ------------------ | ------- | ----------------------------------------------------------- |
+| `limit`            | 3       | Most leaders at once                                        |
+| `windowDays`       | 28      | Days of data counted, ending on the latest day              |
+| `minClicks`        | 10      | Fewest clicks in the window for a leader                    |
+| `rising.limit`     | 2       | Most rising posts at once, besides the leaders              |
+| `rising.minClicks` | 10      | Fewest clicks in the window's second half for a rising post |
+| `rising.minFactor` | 2       | Second half's clicks against the first half's, at least     |
+| `maxDataAgeDays`   | 7       | Older data than this means the ingest stopped               |
+
+Rising compares the two halves of `windowDays`, so keep it a multiple of 14:
+halves of whole weeks keep a weekday pattern from looking like growth.
 
 A change reaches the site after the Worker deploys and its next cron run.
 
@@ -105,8 +121,11 @@ fails this way when:
   version is hot.
 - **Google only.** Bing's API gives query totals without pages, so Bing clicks
   don't count.
-- **Evergreen posts dominate.** The ranking is by total clicks, so long-standing
-  how-to posts tend to hold their place. A "rising" rule (clicks this window
-  against the last) would favour newer posts instead.
+- **Evergreen posts lead.** The leaders are ranked by total clicks, so
+  long-standing how-to posts hold those places. The rising route is what lets
+  other posts in.
+- **Rising is noisy at small numbers.** 10 clicks in two weeks is a low bar,
+  and one post shared in a forum can clear it. The badge then lasts only while
+  the growth does: once the post's clicks are steady, it drops out of rising.
 - **The CMS preview** reads the file when the CMS starts, so it can lag the
   live site by a day.

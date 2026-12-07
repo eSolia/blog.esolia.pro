@@ -5,6 +5,7 @@ import {
   postPath,
   queryHotPosts,
   rankHotPosts,
+  rankRisingPosts,
   renderHotPostsFile,
 } from "../worker/hot-posts.ts";
 import {
@@ -142,6 +143,49 @@ Deno.test("rankHotPosts returns nothing when no post reaches the floor", () => {
   assertEquals(rankHotPosts(rows), []);
 });
 
+/** A post row with clicks split into the window's first and second halves. */
+function split(slug: string, earlier: number, recent: number) {
+  return {
+    url: `https://esolia.co.jp/blog/posts/${slug}-ja/`,
+    clicks: earlier + recent,
+    impressions: 100,
+    recent,
+  };
+}
+
+Deno.test("rankRisingPosts keeps posts that at least doubled, biggest gain first", () => {
+  const rows = [
+    split("a", 4, 21), // +17
+    split("b", 0, 16), // +16, new
+    split("c", 6, 17), // +11, crowded out by the limit of 2
+    split("d", 8, 12), // 1.5x: not rising
+    split("e", 0, 9), // under the floor of 10
+  ];
+  assertEquals(rankRisingPosts(rows, []), ["/posts/a-ja/", "/posts/b-ja/"]);
+});
+
+Deno.test("rankRisingPosts leaves out the leaders", () => {
+  const rows = [split("a", 4, 21), split("b", 0, 16), split("c", 6, 17)];
+  assertEquals(rankRisingPosts(rows, ["/posts/a-ja/"]), [
+    "/posts/b-ja/",
+    "/posts/c-ja/",
+  ]);
+});
+
+Deno.test("rankRisingPosts adds fragment rows before comparing halves", () => {
+  const rows = [
+    split("a", 3, 6),
+    { ...split("a", 2, 5), url: "https://esolia.co.jp/blog/posts/a-ja/#h" },
+  ];
+  // a: 11 recent against 5 earlier clears both the floor and the factor.
+  assertEquals(rankRisingPosts(rows, []), ["/posts/a-ja/"]);
+});
+
+Deno.test("rankRisingPosts breaks ties by recent clicks, then path", () => {
+  const rows = [split("c", 2, 12), split("b", 5, 15), split("a", 2, 12)];
+  assertEquals(rankRisingPosts(rows, []), ["/posts/b-ja/", "/posts/a-ja/"]);
+});
+
 /** A stand-in for D1 that records what it was asked. */
 function fakeDb(latest: string | null, rows: unknown[]) {
   const calls: { sql: string; params: unknown[] }[] = [];
@@ -169,15 +213,33 @@ function fakeDb(latest: string | null, rows: unknown[]) {
 
 Deno.test("queryHotPosts counts the 28 days ending on the latest data", async () => {
   const { db, calls } = fakeDb("2026-12-03", [
-    { url: FREEZE_JA, clicks: 182, impressions: 44436 },
+    { url: FREEZE_JA, clicks: 182, impressions: 44436, recent: 54 },
+    split("rising", 4, 21),
   ]);
   const hot = await queryHotPosts(db, new Date("2026-12-07T17:00:00Z"));
-  assertEquals(hot, ["/posts/20250412-パソコンがフリーズした-ja/"]);
+  assertEquals(hot, {
+    leaders: [
+      "/posts/20250412-パソコンがフリーズした-ja/",
+      "/posts/rising-ja/",
+    ],
+    rising: [],
+  });
   assertEquals(calls[1].params, [
     "https://esolia.co.jp/blog/%",
     "2026-11-06",
     "2026-12-03",
+    "2026-11-20",
   ]);
+});
+
+Deno.test("queryHotPosts adds rising posts after the leaders", async () => {
+  const { db } = fakeDb("2026-12-03", [
+    ...["l1", "l2", "l3"].map((slug) => split(slug, 40, 40)),
+    split("new", 0, 16),
+  ]);
+  const hot = await queryHotPosts(db, new Date("2026-12-07T17:00:00Z"));
+  assertEquals(hot.leaders.length, HOT_RULE.limit);
+  assertEquals(hot.rising, ["/posts/new-ja/"]);
 });
 
 Deno.test("queryHotPosts refuses stale data rather than rank it", async () => {
@@ -200,13 +262,37 @@ Deno.test("queryHotPosts refuses an empty table", async () => {
 
 Deno.test("the file lists paths sorted, so a reorder is no change", () => {
   assertEquals(
-    renderHotPostsFile(["/posts/b-ja/", "/posts/a-ja/"]),
-    renderHotPostsFile(["/posts/a-ja/", "/posts/b-ja/"]),
+    renderHotPostsFile({
+      leaders: ["/posts/b-ja/", "/posts/a-ja/"],
+      rising: [],
+    }),
+    renderHotPostsFile({
+      leaders: ["/posts/a-ja/", "/posts/b-ja/"],
+      rising: [],
+    }),
   );
   assertEquals(
-    parseHotPostsFile(renderHotPostsFile(["/posts/b-ja/", "/posts/a-ja/"])),
+    parseHotPostsFile(
+      renderHotPostsFile({
+        leaders: ["/posts/b-ja/", "/posts/a-ja/"],
+        rising: [],
+      }),
+    ),
     ["/posts/a-ja/", "/posts/b-ja/"],
   );
+});
+
+Deno.test("the file's posts include the rising ones, which it also names", () => {
+  const text = renderHotPostsFile({
+    leaders: ["/posts/c-ja/"],
+    rising: ["/posts/b-ja/", "/posts/a-ja/"],
+  });
+  assertEquals(parseHotPostsFile(text), [
+    "/posts/a-ja/",
+    "/posts/b-ja/",
+    "/posts/c-ja/",
+  ]);
+  assertEquals(JSON.parse(text).rising, ["/posts/a-ja/", "/posts/b-ja/"]);
 });
 
 // --- scripts/hot.ts ---------------------------------------------------------
