@@ -1,0 +1,72 @@
+<!-- ===== top-hot-posts.vto TEMPLATE START ===== -->
+{{# The posts that are hot now, on the home page: the top posts by search
+    clicks (data/hot-posts.json, refreshed nightly) and editors' picks
+    (`hot: true`), either language making both hot (scripts/hot.ts).
+
+    Without this section the badge is easy to miss. The cards below show the
+    six newest posts, and the posts people find through search are mostly
+    older how-tos, so none of them would carry a badge on the home page.
+
+    `data-faid` is prefixed `hot-`, so Fathom counts clicks from this section
+    apart from the same post's card ("Post Link Click: hot-ja-<id>"). The
+    photo sizes match post-list.vto's, so the build makes no new images.
+    Nothing renders when no post is hot. #}}
+{{ set hotPosts = search.pages(`type=post lang=${lang} hot=true`, "date=desc", 6) }}
+{{ if hotPosts.length }}
+  <section
+  id="top-hot-posts"
+  aria-labelledby="top-hot-posts-heading"
+  class="rounded-2xl border border-outline-variant bg-surface-container-low p-4 sm:p-5"
+>
+  <h2
+    id="top-hot-posts-heading"
+    class="flex items-center gap-2 text-sm font-semibold text-sky-950 dark:text-zinc-100"
+  >
+    <img
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      class="h-5 w-5 fill-esoliaamber-800 dark:fill-esoliaamber-500"
+      src='{{ "fire" |> icon("phosphor", "duotone") }}'
+      inline
+    >
+    {{ i18n.home.hot_heading }}
+  </h2>
+  <ul class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+      {{ for post of hotPosts }}
+        <li class="group relative flex items-start gap-3">
+          <div class="shrink-0 [&>picture]:block">
+            <img
+            src="{{ if post.image_top }}{{ post.image_top }}{{ else }}/assets/blog-esolia-pro-default-top.png{{ /if }}"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            width="96"
+            height="54"
+            class="aspect-video w-24 rounded-lg object-cover ring-1 ring-zinc-900/10 dark:ring-white/10 dark:mix-blend-luminosity"
+            transform-images="avif webp jpeg 320@2 480@2"
+            sizes="96px"
+          >
+          </div>
+          <div class="min-w-0">
+            <h3
+            class="text-sm/5 font-semibold text-sky-950 dark:text-zinc-100"
+          >
+              <a
+              href="{{ post.url }}"
+              data-faid="hot-{{ post.lang }}-{{ post.id }}"
+              class="data-fatrigger text-sky-950 group-hover:text-sky-700 dark:text-zinc-100 dark:group-hover:text-sky-300 no-underline transition-colors duration-200"
+            ><span class="absolute inset-0"></span>{{ post.title }}</a>
+            </h3>
+            <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
+              {{ post.category }}
+            </p>
+          </div>
+        </li>
+      {{ /for }}
+    </ul>
+</section>
+{{ /if }}
+<!-- ===== top-hot-posts.vto TEMPLATE END ===== -->

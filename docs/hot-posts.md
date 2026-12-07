@@ -1,8 +1,16 @@
 # Hot posts
 
 A post with the "hot" badge (人気 in Japanese, Hot in English) shows a small
-amber label next to its title in post lists and in its header. This page
-explains how a post gets the badge, and how to set or remove it.
+amber label next to its title in post lists and in its header, and is listed
+under **人気の記事 / Popular posts** on the blog home page. This page explains
+how a post gets the badge, and how to set or remove it.
+
+The home page section matters because the posts people find through search are
+mostly older how-tos, and the home page's cards show only the six newest posts.
+Without it, no hot post would be visible from the home page. It lists up to 6
+hot posts, newest first, and disappears when none is hot
+(`src/_includes/templates/top-hot-posts.vto`). Clicks on it reach Fathom as
+`Post Link Click: hot-<lang>-<id>`, separate from the same post's card.
 
 ## How a post becomes hot
 
