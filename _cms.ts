@@ -422,7 +422,7 @@ cms.collection({
       type: "checkbox",
       label: "ホット Hot",
       description:
-        "チェックすると、サイト上で「人気（Hot）」として強調表示されます。<br>If checked, the post is flagged as “hot”/popular in the site UI.",
+        "チェックすると、サイト上で「人気（Hot）」として強調表示されます。検索からのクリックが多い記事には毎晩自動で表示されるので、ここは特に注目してほしい記事にだけチェックし、不要になったら外してください。日本語版と英語版のどちらかにチェックすれば、両方に表示されます。<br>If checked, the post is flagged as “hot” in the site UI. Posts that get the most clicks from search are flagged automatically each night, so check this only to draw attention to a post, and uncheck it when that is over. Checking either the Japanese or the English version flags both.",
       view: "Show Flags",
     },
     {

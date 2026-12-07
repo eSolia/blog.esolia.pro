@@ -12,7 +12,7 @@
     "serve": "deno task lume -s",
     "update-deps": "deno run -A --quiet 'https://cdn.jsdelivr.net/gh/oscarotero/nudd@v0.2.15/cli.ts' update deno.json _config.ts",
     "cms": "LUME_CMS=true deno task lume -s",
-    "test": "deno test --allow-read=src tests/",
+    "test": "deno test --allow-read=src,data tests/",
     "check:robots": "deno run --allow-net --allow-read scripts/check-robots-sync.ts"
   },
   "compilerOptions": {
@@ -59,7 +59,8 @@
       "./docs/diagrams",
       "./src/_includes/css/typography.css",
       "./src/_includes/templates/page-toc.vto",
-      "./src/_includes/templates/top-nav.vto"
+      "./src/_includes/templates/top-nav.vto",
+      "./data/hot-posts.json"
     ]
   },
   "unstable": [

@@ -31,6 +31,18 @@
   "triggers": {
     "crons": ["0 17 * * *"]
   },
+  // esolia-2025's Search Console data, read by the nightly cron to work out
+  // which posts are hot (worker/hot-posts.ts). esolia-2025 owns the database
+  // and its schema (workers/search-console-ingest/schema.sql there); this
+  // Worker only runs two SELECTs on `search_performance`. A D1 binding cannot
+  // be made read-only, so keep it that way: nothing in fetch() touches it.
+  "d1_databases": [
+    {
+      "binding": "SEARCH_INTEL_DB",
+      "database_name": "search-intelligence",
+      "database_id": "16b55b16-e623-4300-b3e7-c2dce3b75c77"
+    }
+  ],
   // Per-IP rate limit for the newsletter endpoint: 5 requests / 60s.
   "ratelimits": [
     {

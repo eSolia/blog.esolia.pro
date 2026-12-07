@@ -1,0 +1,104 @@
+# Hot posts
+
+A post with the "hot" badge (人気 in Japanese, Hot in English) shows a small
+amber label next to its title in post lists and in its header. This page
+explains how a post gets the badge, and how to set or remove it.
+
+## How a post becomes hot
+
+A post is hot when either of these is true:
+
+- **Search data.** It is one of the 3 posts with the most Google search
+  clicks over the last 28 days of data, with at least 10 clicks.
+- **By hand.** An editor ticked **ホット Hot** in the CMS, which writes
+  `hot: true` to its front matter.
+
+Hotness belongs to the article, not to one language version. If the Japanese or
+the English version is hot, both show the badge. Language versions are matched
+by their front matter `id`.
+
+Clicks count, not impressions. An impression means the post was listed in
+results; a click means someone chose it, which is what "人気" claims.
+
+## Where the data comes from
+
+```mermaid
+%%{init: {'flowchart': {'curve': 'basis'}}}%%
+flowchart LR
+    GSC["Google Search Console"] -->|"daily, 06:00 JST"| ING["search-console-ingest Worker<br/>(esolia-2025)"]
+    ING --> D1[("D1 search-intelligence<br/>search_performance")]
+    D1 -->|"02:00 JST cron"| BW["blog-esolia-pro Worker"]
+    BW -->|"commit when the list changes"| FILE["data/hot-posts.json"]
+    FM["Front matter<br/>hot: true"] --> BUILD["Lume build<br/>(_config.ts)"]
+    FILE --> BUILD
+    BUILD --> SITE["Badges on<br/>esolia.co.jp/blog"]
+```
+
+1. esolia-2025's `search-console-ingest` Worker stores Search Console data in
+   the D1 database `search-intelligence` every morning. The blog has been
+   served at `esolia.co.jp/blog` since 2026-10-24, so its pages are in that
+   data.
+2. The blog Worker's nightly cron (17:00 UTC, 02:00 JST) already pushes a commit
+   to `main` to rebuild the site. Before it does, it reads the search data
+   (`worker/hot-posts.ts`) and writes the hot posts' paths to
+   `data/hot-posts.json`. When the list is unchanged, the commit is the same
+   empty "nightly rebuild trigger" commit as before.
+3. The build reads the file, adds the posts marked `hot: true`, and links the
+   language versions (`scripts/hot.ts`, called from `_config.ts`).
+
+The repository is public, so the file holds post paths only, never click
+counts.
+
+## Mark a post hot by hand
+
+1. Open the post in the CMS.
+2. Under **Show Flags**, tick **ホット Hot**.
+3. Save. Either language version is enough.
+
+Untick it when the post no longer needs attention. A hand-set badge stays until
+someone removes it.
+
+## Remove a post from the search list
+
+You can't, and shouldn't need to: the list follows the data and changes as
+clicks change. Don't edit `data/hot-posts.json`; the cron overwrites it. If a
+post should never show the badge, that's a new rule to add to
+`scripts/hot.ts`.
+
+## Change the rule
+
+The numbers are in `HOT_RULE` in `worker/hot-posts.ts`:
+
+| Setting          | Default | Meaning                                        |
+| ---------------- | ------- | ---------------------------------------------- |
+| `limit`          | 3       | Most posts hot from search at once             |
+| `windowDays`     | 28      | Days of data counted, ending on the latest day |
+| `minClicks`      | 10      | Fewest clicks in the window that count         |
+| `maxDataAgeDays` | 7       | Older data than this means the ingest stopped  |
+
+A change reaches the site after the Worker deploys and its next cron run.
+
+## When the refresh fails
+
+The rebuild still happens, and `data/hot-posts.json` keeps its last good list.
+The cron run then throws `hot posts not refreshed: <reason>`, which shows as a
+failed scheduled run in the `blog-esolia-pro` Worker's observability logs. It
+fails this way when:
+
+- the D1 query errors, or
+- the latest search data is more than `maxDataAgeDays` old, which usually
+  means esolia-2025's `search-console-ingest` Worker has stopped.
+
+## Limits
+
+- **English posts rarely qualify on their own.** In the 28 days to 2026-12-03,
+  English blog posts got 1 search click in total, against 450 for Japanese
+  posts. English pages show the badge mostly because their Japanese
+  version is hot.
+- **Google only.** Bing's API gives query totals without pages, so Bing clicks
+  don't count.
+- **Evergreen posts dominate.** The ranking is by total clicks, so long-standing
+  how-to posts tend to hold their place. A "rising" rule (clicks this window
+  against the last) would favour newer posts instead.
+- **The CMS preview** reads the file when the CMS starts, so it can lag the
+  live site by a day.
