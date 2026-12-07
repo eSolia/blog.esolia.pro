@@ -22,15 +22,21 @@
     id="top-hot-posts-heading"
     class="flex items-center gap-2 text-sm font-semibold text-sky-950 dark:text-zinc-100"
   >
+    {{# Light mode: an orange outline around a solid yellow core, so the flame
+        reads as fire on the pale panel. The duotone's first path is its
+        inner layer, drawn at opacity 0.2. Dark mode keeps the amber duotone.
+        The `*:first:` variants style that path; an arbitrary `[&>path]`
+        variant would not work, since inlining writes `&` as `&amp;` and
+        Tailwind never sees the class. #}}
     <img
-      alt=""
-      aria-hidden="true"
-      loading="lazy"
-      decoding="async"
-      class="h-5 w-5 fill-esoliaamber-800 dark:fill-esoliaamber-500"
-      src='{{ "fire" |> icon("phosphor", "duotone") }}'
-      inline
-    >
+  alt=""
+  aria-hidden="true"
+  loading="lazy"
+  decoding="async"
+  class="h-5 w-5 fill-orange-600 *:first:fill-amber-400 *:first:opacity-100 dark:fill-esoliaamber-500 dark:*:first:fill-esoliaamber-500 dark:*:first:opacity-20"
+  src='{{ "fire" |> icon("phosphor", "duotone") }}'
+  inline
+>
     {{ i18n.home.hot_heading }}
   </h2>
   <ul class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
