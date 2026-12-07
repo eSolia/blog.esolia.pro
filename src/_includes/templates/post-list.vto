@@ -31,8 +31,12 @@
             class="absolute -inset-x-4 -inset-y-6 z-20 sm:-inset-x-6 sm:rounded-2xl"
           ></span><span class="relative inline-block z-10">
             <span class="">{{ post.title || post.url }}</span>
+            {{# Inline after the title's last word, not absolutely positioned:
+                this span is inline-block, so once a title wraps it is as wide
+                as the column, and a badge pinned to its right edge sat past
+                the column (off screen on phones). #}}
             {{ if post.hot }}<span
-                class="absolute top-0 -right-2 bg-esoliaamber-500 text-white text-[0.6rem] font-semibold ml-4 px-2 py-1 rounded-full transform translate-x-1/2 -translate-y-1/2 rotate-12"
+                class="ml-1.5 inline-block whitespace-nowrap align-text-top bg-esoliaamber-500 text-white text-[0.6rem] font-semibold px-2 py-1 rounded-full rotate-12"
               >
                 {{ i18n.post.hot }}
               </span>{{ /if }}
