@@ -34,6 +34,7 @@
 import {
   type D1Database,
   HOT_POSTS_PATH,
+  type HotPosts,
   queryHotPosts,
   renderHotPostsFile,
 } from "./hot-posts.ts";
@@ -688,7 +689,7 @@ const REBUILD_MESSAGE =
   "chore: nightly rebuild trigger\n\nInfoSec: no security impact — empty commit fired by Worker cron to refresh time-dependent build artefacts.";
 
 async function nightly(env: Env): Promise<void> {
-  let hotPosts: string[] | null = null;
+  let hotPosts: HotPosts | null = null;
   let hotError: string | null = null;
   try {
     hotPosts = await queryHotPosts(env.SEARCH_INTEL_DB);
@@ -703,9 +704,13 @@ async function nightly(env: Env): Promise<void> {
   }
 }
 
-function hotPostsMessage(posts: readonly string[]): string {
-  const list = posts.length
-    ? posts.map((path) => `- ${path}`).join("\n")
+function hotPostsMessage(hot: HotPosts): string {
+  const lines = [
+    ...hot.leaders.map((path) => `- ${path}`),
+    ...hot.rising.map((path) => `- ${path} (rising)`),
+  ];
+  const list = lines.length
+    ? lines.join("\n")
     : "(none: no post reached the threshold)";
   return [
     "chore(data): refresh hot posts from search data",
@@ -727,7 +732,7 @@ function hotPostsMessage(posts: readonly string[]): string {
  */
 async function triggerRebuild(
   env: Env,
-  hotPosts: readonly string[] | null,
+  hotPosts: HotPosts | null,
 ): Promise<void> {
   const ghHeaders = {
     "Authorization": `Bearer ${env.GITHUB_TOKEN}`,

@@ -1,9 +1,15 @@
 {
   "$comment": "Written by the blog Worker's nightly cron from Search Console data (worker/hot-posts.ts). Do not edit: to mark a post hot by hand, set `hot: true` in its front matter.",
-  "rule": "Up to 3 posts with the most Google search clicks over the last 28 days of data, at least 10 clicks each.",
+  "rule": "Up to 3 posts with the most Google search clicks over the last 28 days of data, at least 10 clicks each; and up to 2 others whose clicks grew most, with at least 10 clicks in the last 14 days and at least 2 times the 14 days before.",
   "posts": [
     "/posts/20250411-バッテリーのヘタリ具合を確認する方法-ja/",
     "/posts/20250412-パソコンがフリーズした-初心者でもできる7つの対処法-ja/",
-    "/posts/20260302-パスワードはどう管理する-ja/"
+    "/posts/20250730-スクリーンショットを一発で撮りたい人のための便利ワザ3選-ja/",
+    "/posts/20260302-パスワードはどう管理する-ja/",
+    "/posts/20260522-pcが重い-copilot-ja/"
+  ],
+  "rising": [
+    "/posts/20250730-スクリーンショットを一発で撮りたい人のための便利ワザ3選-ja/",
+    "/posts/20260522-pcが重い-copilot-ja/"
   ]
 }
