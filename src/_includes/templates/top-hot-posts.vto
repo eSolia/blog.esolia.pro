@@ -42,7 +42,7 @@
   <ul class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
       {{ for post of hotPosts }}
         <li class="group relative flex items-start gap-3">
-          <div class="shrink-0 [&>picture]:block">
+          <div class="relative shrink-0 [&>picture]:block">
             <img
             src="{{ if post.image_top }}{{ post.image_top }}{{ else }}/assets/blog-esolia-pro-default-top.png{{ /if }}"
             alt=""
@@ -51,10 +51,11 @@
             decoding="async"
             width="96"
             height="54"
-            class="aspect-video w-24 rounded-lg object-cover ring-1 ring-zinc-900/10 dark:ring-white/10 dark:mix-blend-luminosity"
+            class="photo-toned aspect-video w-24 rounded-lg object-cover ring-1 ring-zinc-900/10 dark:ring-white/10 dark:mix-blend-luminosity"
             transform-images="avif webp jpeg 320@2 480@2"
             sizes="96px"
           >
+            <div class="photo-tint rounded-lg" aria-hidden="true"></div>
           </div>
           <div class="min-w-0">
             <h3

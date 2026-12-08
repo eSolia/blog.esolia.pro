@@ -99,6 +99,62 @@
   .prose > *:first-child:is(p) {
     margin-top: 0;
   }
+
+  /* Photo tone: listing thumbnails only (#536).
+
+     Stock photos vary in color intensity, and a saturated one clashes with
+     the navy and warm-white palette. Two parts, both set by the variables
+     below so the strength is tuned in one place:
+
+       .photo-toned  on the <img>: slight desaturation.
+       .photo-tint   an empty element laid over the photo: sky-700 with
+                     `mix-blend-mode: color`, which keeps the photo's light
+                     and dark detail and pulls only its hue toward sky. A
+                     loud photo moves a lot, a muted one hardly at all.
+                     Sky, not the brand navy (esoliablue-800): navy leans
+                     indigo and left a purple cast; sky matches the titles
+                     and buttons (Rick, 2026-12-08).
+
+     Both fade off when the enclosing `group` is hovered or holds keyboard
+     focus, so the card shows the photo's true color.
+
+     Light mode only. Dark mode already renders these photos through
+     `mix-blend-luminosity`, which discards their color.
+
+     Not for the post page photo or the social sharing card (post-share.vto):
+     those show the image as it really is. */
+  .photo-toned {
+    filter: saturate(var(--photo-tone-saturate, 0.8));
+    transition: filter 300ms var(--ease-m3-standard);
+  }
+
+  .photo-tint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: var(--photo-tint-color, var(--color-sky-700));
+    mix-blend-mode: color;
+    opacity: var(--photo-tint-opacity, 0.3);
+    transition: opacity 300ms var(--ease-m3-standard);
+  }
+
+  .group:hover .photo-toned,
+  .group:focus-within .photo-toned {
+    filter: saturate(1);
+  }
+
+  .group:hover .photo-tint,
+  .group:focus-within .photo-tint {
+    opacity: 0;
+  }
+
+  .dark .photo-toned {
+    filter: none;
+  }
+
+  .dark .photo-tint {
+    display: none;
+  }
 }
 
 /* Prose links and headings follow esolia-2025's article pages: links in
