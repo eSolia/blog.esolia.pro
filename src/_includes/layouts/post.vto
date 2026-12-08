@@ -15,6 +15,9 @@ bodyClass: body-post
                   type="button"
                   href='/{{ if lang === "en"}}en{{/if}}'
                   aria-label="{{ i18n.nav.return_home }}"
+                  data-contextual-back
+                  data-blog-base='{{ "/" |> url }}'
+                  data-back-label="{{ i18n.nav.back_previous }}"
                   class="m3-nav-pill group mb-8 flex h-10 w-10 items-center justify-center lg:absolute lg:-left-5 lg:-mt-0 lg:mb-0 xl:-top-0 xl:left-0 xl:-mt-0"
                 >
                   <img

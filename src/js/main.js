@@ -442,3 +442,71 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+// The arrow above a post's title is an "up" link: it goes to the blog top.
+// That is right for a reader who arrived from search or from inside the blog,
+// and wrong for one who clicked a post card on the main site (same origin,
+// outside the blog's base path): the arrow then drops them somewhere they
+// have never been. For that reader only, the arrow goes back to the page they
+// came from. Everyone else, and anyone without JavaScript, keeps the plain
+// link.
+//
+// The browser's history is never rewritten; this only chooses between
+// following the link and stepping back.
+(function () {
+  const link = document.querySelector("a[data-contextual-back]");
+  if (!link) return;
+
+  let referrer;
+  try {
+    referrer = new URL(document.referrer);
+  } catch {
+    return; // No referrer: typed URL, bookmark, or a stripped header.
+  }
+  if (referrer.origin !== globalThis.location.origin) return;
+
+  // In local development the base is "/", so every page is inside the blog
+  // and the arrow stays a plain link.
+  const base = (link.dataset.blogBase || "/").replace(/\/$/, "");
+  const insideBlog = referrer.pathname === base ||
+    referrer.pathname.startsWith(`${base}/`);
+  if (insideBlog) return;
+
+  // A post opened in a new tab has a referrer and nothing to go back to.
+  if (globalThis.history.length < 2) return;
+
+  if (link.dataset.backLabel) {
+    link.setAttribute("aria-label", link.dataset.backLabel);
+  }
+
+  link.addEventListener("click", (event) => {
+    // Leave modified clicks (new tab, new window) to the browser.
+    if (
+      event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey ||
+      event.altKey
+    ) return;
+    event.preventDefault();
+
+    // Table-of-contents links add history entries for this same page, so one
+    // step back may only move to another heading. Where the Navigation API
+    // exists, go straight to the newest entry for a different page.
+    const nav = globalThis.navigation;
+    if (nav?.entries && nav.currentEntry) {
+      const here = globalThis.location.pathname;
+      const earlier = nav.entries().slice(0, nav.currentEntry.index).reverse();
+      const target = earlier.find((e) => new URL(e.url).pathname !== here);
+      if (target) {
+        nav.traverseTo(target.key);
+        return;
+      }
+    }
+
+    // Without it: step back when no heading link was followed, otherwise load
+    // the referring page directly.
+    if (globalThis.location.hash) {
+      globalThis.location.assign(referrer.href);
+    } else {
+      globalThis.history.back();
+    }
+  });
+})();
