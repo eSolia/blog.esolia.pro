@@ -987,13 +987,17 @@ if (!isCms) {
     },
   }));
 
-  // Enrich JSON feeds with tags and summary from post metadata
+  // Enrich JSON feeds with tags, summary and photo from post metadata
   // (The feed plugin doesn't support custom fields, so we post-process)
+  //
+  // `banner_image` (JSON Feed 1.1) is the post's plain photo, `image_top`.
+  // `image` stays the social card, which has the title printed on it; the main
+  // site lists posts beside their titles and wants the photo (#538).
   site.process(function enrichFeedJson() {
     // Build lookup of post metadata keyed by full URL
     const postMeta = new Map<
       string,
-      { category: string; tags: string[]; description: string }
+      { category: string; tags: string[]; description: string; photo: string }
     >();
 
     for (const data of site.search.pages("type=post")) {
@@ -1002,6 +1006,9 @@ if (!isCms) {
         category: (data.category as string) || "",
         tags: (data.tags as string[]) || [],
         description: (data.description as string) || "",
+        photo: typeof data.image_top === "string" && data.image_top
+          ? site.url(data.image_top, true)
+          : "",
       });
     }
 
@@ -1021,6 +1028,9 @@ if (!isCms) {
                   : [...meta.tags];
                 if (meta.description) {
                   item.summary = meta.description;
+                }
+                if (meta.photo) {
+                  item.banner_image = meta.photo;
                 }
               }
             }
