@@ -5,7 +5,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>{{ title |> plaintext }} - {{ site.title }}</title>
+    {{# A post's title ends with the company, as the main site's do. The
+        blog's own name is 20 characters and pushed post titles past what
+        search engines accept (Bing flags 80 and over); they show the site name
+        on its own line anyway. Index pages keep the blog's name. #544 #}}
+    <title>{{ title |> plaintext }}{{ if type === "post" }} | eSolia{{ else }} - {{ site.title }}{{ /if }}</title>
 
     {{# Set the theme before the first paint, or the page renders light and
         then flips. This has to be an inline, blocking script in <head>:
