@@ -594,11 +594,29 @@ const SOURCE_LICENSE: Record<string, string> = {
   unsplash: "https://unsplash.com/license",
 };
 
+// Sources whose image eSolia made. `image` on an Adobe Express post is the
+// social card staff compose from the stock photo (tint, post title, logo), and
+// "eSolia" is a photo staff took. With no photographer named, the creator is
+// the company; Search Console reports an ImageObject without one as "Missing
+// field creator". Unsplash, Pexels and Wikimedia Commons are absent: a credit
+// from those with no name does not say who made the image, so none is claimed.
+const STAFF_MADE_SOURCES = new Set(["adobe express", "esolia"]);
+
+// The same entity as ESOLIA_ORG below. Written with the main-site @id here
+// because this runs after the base-path fixup, like the publisher.
+const ESOLIA_CREATOR = {
+  "@type": "Organization",
+  "@id": "https://esolia.co.jp/#organization",
+  name: "eSolia Inc.",
+  url: "https://esolia.co.jp",
+};
+
 site.process([".html"], (pages) => {
   for (const page of pages) {
     const credit = page.data.image_credit as ImageCredit | undefined;
     // A stock photo (Adobe Express) names no photographer, so a credit with
-    // only a source is still a credit: it becomes creditText, with no creator.
+    // only a source is still a credit: it becomes creditText. The creator is
+    // then eSolia where the source says so (see STAFF_MADE_SOURCES).
     if (!credit?.name && !credit?.source) continue;
 
     const scripts = page.document?.querySelectorAll(
@@ -625,6 +643,8 @@ site.process([".html"], (pages) => {
                 ...(credit.url ? { url: credit.url } : {}),
               },
             }
+            : STAFF_MADE_SOURCES.has(credit.source?.toLowerCase() ?? "")
+            ? { creator: ESOLIA_CREATOR }
             : {}),
           ...(credit.source_url
             ? { acquireLicensePage: credit.source_url }
