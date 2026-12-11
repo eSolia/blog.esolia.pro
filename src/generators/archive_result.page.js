@@ -20,6 +20,47 @@ export default function* (
   // back to this script's git date, which changes with the code, not the content.
   const newest = (query) => search.pages(query, "date=desc", 1)[0]?.date;
 
+  // Meta descriptions for the listings that have no editorial summary. Every
+  // author, tag and archive page used to share one generic sentence, which
+  // Bing reports as too short and which says nothing about the page. These are
+  // built from the posts the page lists, so they stay true as posts are added.
+  // `description` is read by metas after `summary` (see _data.yml); no layout
+  // prints it.
+  const mostUsedCategories = (posts, limit = 4) => {
+    const counts = new Map();
+    for (const post of posts) {
+      if (post.category) {
+        counts.set(post.category, (counts.get(post.category) ?? 0) + 1);
+      }
+    }
+    const sorted = [...counts].sort((x, y) => y[1] - x[1]).map(([name]) =>
+      name
+    );
+    return { names: sorted.slice(0, limit), more: sorted.length > limit };
+  };
+  const authorDescription = (author, posts) => {
+    const { names, more } = mostUsedCategories(posts);
+    if (lang === "ja") {
+      return `イソリア『Tech It Easy Blog』で${author}が執筆した記事の一覧です（${posts.length}件）。カテゴリー：${
+        names.join("、")
+      }${more ? "など" : ""}。`;
+    }
+    return `Posts by ${author} on eSolia's Tech It Easy Blog (${posts.length} in English). Categories: ${
+      names.join(", ")
+    }${more ? " and more" : ""}.`;
+  };
+  const tagDescription = (tag, posts) => {
+    const { names, more } = mostUsedCategories(posts);
+    if (lang === "ja") {
+      return `イソリア『Tech It Easy Blog』で「${tag}」タグが付いた記事の一覧です（${posts.length}件）。カテゴリー：${
+        names.join("、")
+      }${more ? "など" : ""}。`;
+    }
+    return `Posts tagged "${tag}" on eSolia's Tech It Easy Blog (${posts.length} in English). Categories: ${
+      names.join(", ")
+    }${more ? " and more" : ""}.`;
+  };
+
   if (!isCms) {
     // Generate a page for each tag
     // Retired tag names redirect to the tag that replaced them. Consolidating a
@@ -59,6 +100,10 @@ export default function* (
         noindex: true,
         noindex_follow: true,
         search_query: `type=post lang=${lang} '${tag}'`,
+        description: tagDescription(
+          tag,
+          search.pages(`type=post lang=${lang} '${tag}'`),
+        ),
         lastmod: newest(`type=post lang=${lang} '${tag}'`),
         tag,
         i18n,
@@ -82,6 +127,10 @@ export default function* (
           `${i18n.punctuation.open_quote}${author}${i18n.punctuation.close_quote}`,
         type: "author",
         search_query: `type=post lang=${lang} author='${author}'`,
+        description: authorDescription(
+          author,
+          search.pages(`type=post lang=${lang} author='${author}'`),
+        ),
         lastmod: newest(`type=post lang=${lang} author='${author}'`),
         author,
         i18n,

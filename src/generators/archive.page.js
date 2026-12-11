@@ -56,6 +56,11 @@ export default function* ({ search, paginate, lang, i18n }) {
       lastmod: data.results[0]?.date,
       pager: pagerItems(data.pagination.page, data.pagination.totalPages),
       title: i18n.nav.archive_title,
+      // Each archive page says which page it is, so the pages do not share one
+      // description. Read by metas (see _data.yml); no layout prints it.
+      description: lang === "ja"
+        ? `イソリア『Tech It Easy Blog』の全記事（${posts.length}件）を新しい順に掲載しています。イソリアのスタッフが書いたITの実践的な記事を探せます（${data.pagination.page}/${data.pagination.totalPages}ページ）。`
+        : `All ${posts.length} English posts on eSolia's Tech It Easy Blog, newest first: practical IT articles written by eSolia staff (page ${data.pagination.page} of ${data.pagination.totalPages}).`,
       id: `archive-${data.pagination.page}`, // To link the JA and EN versions
     };
   }
