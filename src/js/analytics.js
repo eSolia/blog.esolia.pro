@@ -96,6 +96,12 @@ function classifyLink(anchor) {
   } else if (/^\/(en\/)?about\/info-request\/?$/.test(url.pathname)) {
     // The main site's form; it records "Form Submit: Info Request" itself.
     track("CTA: Contact");
+  } else if (
+    closest(anchor, "#post") &&
+    /^\/(en\/)?(services|solutions|topics)\//.test(url.pathname)
+  ) {
+    // A post sending a reader to one of the main site's business pages.
+    track(`Service Link: ${url.pathname}`);
   }
 }
 
