@@ -66,3 +66,5 @@ Restarting is one of the simplest and most effective troubleshooting steps. If y
 * Unexpected errors
 
 Try restarting your computer first. If the problem continues, contacting your IT support team may be the next step.
+
+No IT support team to contact? eSolia's [bilingual IT helpdesk in Tokyo](https://esolia.co.jp/en/services/outsourcing/helpdesk/) supports offices in Japan in Japanese and English.

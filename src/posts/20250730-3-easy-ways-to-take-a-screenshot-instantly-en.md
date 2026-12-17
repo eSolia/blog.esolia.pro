@@ -131,3 +131,5 @@ If you’ve taken multiple screenshots and want to reuse a previous one, press "
 Try out each method once and pick the one that feels most comfortable for you. Once you've got the hang of it, sharing screenshots becomes quick and easy.
 **Personally, I rely on “Win + Shift + S” – it’s fast, intuitive, and super handy.**
 Give it a try and see which one works best for you!
+
+Want your whole team comfortable with everyday tools like these? eSolia runs [corporate IT training in Japan](https://esolia.co.jp/en/services/outsourcing/training/), in English and Japanese.

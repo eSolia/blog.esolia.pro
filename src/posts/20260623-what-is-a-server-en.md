@@ -75,3 +75,5 @@ In short: if something is quietly **providing something to others**, it’s prob
 
 ## Summary
 A **server** isn’t something overly complicated — it’s just a computer that provides services. Even if you weren’t aware of it before, servers are quietly working as the “unsung heroes” behind the internet and our internal systems. Doesn’t it feel satisfying to finally understand what you kind of already thought you knew? Take this chance to dive a little deeper into familiar IT terms!
+
+Planning a server for your office in Japan, or a move to the cloud? See eSolia's [IT infrastructure services](https://esolia.co.jp/en/services/infrastructure/).

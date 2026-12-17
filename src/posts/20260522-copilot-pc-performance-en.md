@@ -54,3 +54,5 @@ This method only prevents the standalone Copilot application from launching.
 Copilot within individual applications like Outlook or Word (Copilot add-in) will not be affected by this disabling. You can continue using Copilot within each respective application.
 
 If you're experiencing performance issues, especially on your company PC, it’s worth checking if Copilot is launching automatically and affecting the PC performance.
+
+If "my PC is slow" tickets are taking over your day, eSolia's [bilingual IT helpdesk in Tokyo](https://esolia.co.jp/en/services/outsourcing/helpdesk/) can take them on, in Japanese and English.

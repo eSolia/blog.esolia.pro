@@ -93,3 +93,5 @@ Other password managers include **Keeper**, **Bitwarden** — but please follow 
 
 ## Summary
 Passwords are like keys — and you wouldn’t want a door that opens with a coin. Creating strong and secure passwords is the first step in protecting your data. Make use of tools like Codebook to manage passwords safely, without relying on memory alone!
+
+If your company runs Microsoft 365 and you'd like MFA set up properly for everyone, see eSolia's [M365 Security Essentials](https://esolia.co.jp/en/solutions/m365-security-essentials/), built for teams of 5–100 in Japan.
