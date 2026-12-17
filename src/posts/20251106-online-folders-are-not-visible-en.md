@@ -53,3 +53,5 @@ Turn off this feature from the following location:
 This is a function that allows you to access files that are located online, such as in shared folders, even if your PC is not connected to the internet. If you turn this function on in advance, even if you find yourself in a situation where you cannot connect to the internet, the data will be temporarily downloaded to your PC as local data (cache file), and you will be able to edit it. Then, when you are back online again, it will automatically sync with the shared folder and update the files.
 
 Since most users who are working from home are connected to the internet constantly, this function is no longer helpful. We basically should disable this function.
+
+If you're thinking of moving shared folders to SharePoint or OneDrive, see eSolia's [Microsoft 365 support](https://esolia.co.jp/en/services/outsourcing/microsoft-365/).

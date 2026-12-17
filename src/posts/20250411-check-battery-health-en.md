@@ -74,3 +74,5 @@ Full charge capacity will basically decrease over time, and this tells how much 
 **CYCLE COUNT** shows how many times you charged this battery. Generally, the battery needs to be replaced after 300~500 charge cycles.
 
 This is the method to objectively check the deterioration of your laptop battery. If you have noticed that your laptop battery is running down quickly recently, try checking the battery status using the method above.
+
+Replacing company laptops? The old ones need their data wiped and their disposal documented. Our guide to [IT asset disposal in Japan](https://esolia.co.jp/en/topics/it-asset-disposal/) covers the rules and the certificates to ask for.

@@ -90,3 +90,5 @@ For everyday use, a separate Chrome profile or an InPrivate window is often simp
 * For Device Manager, use `cmd.exe /c` to avoid the 740 error.
 * Other consoles, and even a browser session, can run under an admin account too — but a browser's web-console access depends on the account you sign in with, not on `runas`.
 * Avoid storing passwords in scripts. Follow safe operational rules.
+
+If you're the only IT person in your Japan office, eSolia's [IT outsourcing in Tokyo](https://esolia.co.jp/en/services/outsourcing/) can give you a team to lean on.

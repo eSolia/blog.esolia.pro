@@ -94,4 +94,4 @@ If none of the above solutions work, you may need to **force shutdown** as a las
 
 Using a force shutdown can cause data loss, so it should only be used as a last resort. As a general rule, to prevent losing important data, make it a habit to save your work frequently.
 
-At eSolia Inc, we provide reliable IT support services as an outsourced IT department for businesses. If you're considering IT outsourcing, feel free to contact us here for more information.
+At eSolia Inc., we provide reliable IT support services as an outsourced IT department for businesses. For day-to-day PC trouble, see our [bilingual IT helpdesk in Tokyo](https://esolia.co.jp/en/services/outsourcing/helpdesk/). If you're considering handing over more, read about our [IT outsourcing](https://esolia.co.jp/en/services/outsourcing/).
