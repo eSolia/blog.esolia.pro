@@ -133,10 +133,10 @@ const DBFLEX_API = "https://pro.dbflex.net/secure/api/v2/15331";
 const NEWSLETTER_TABLE = "Email Newsletter Subscriber";
 const EMAIL_FIELD = "f_64244897";
 const REFERENCE_FIELD = "f_64244810";
-// Identifier + state fields for the verify/unsubscribe flow. "§ Id" is the
+// Identifier + state fields for the verify/unsubscribe flow. "Id" is the
 // primary key, an AutoNumber with {GUID} format (32 hex, unguessable) for all
 // current records — used as the opaque token in the subscriber emails.
-const PK_COLUMN = "§ Id"; // TeamDesk filter/body column name
+const PK_COLUMN = "Id"; // TeamDesk filter/body column name ("§ Id" until 2026-12-19)
 const PK_FIELD = "f_64244793"; // same column, API field id (for update body)
 const SUBSCRIBED_FIELD = "f_64258005"; // "Subscribed?" checkbox
 const VERIFIED_FIELD = "f_64360375"; // "Verified?" checkbox
@@ -395,7 +395,7 @@ async function handleNewsletter(
 // Verify / unsubscribe handlers (double opt-in confirmation + unsubscribe)
 //
 // InfoSec: Replaces the public subops.html web-to-record. The link in the dbFlex
-// email carries only the record's primary key (§ Id, a {GUID}). A GET renders a
+// email carries only the record's primary key (Id, a {GUID}). A GET renders a
 // confirm page and NEVER mutates, so email security scanners / link-prefetchers
 // (Outlook Safe Links, Mimecast, Slack/Teams unfurls, AV) cannot auto-verify or
 // auto-unsubscribe. Mutation happens only on POST from the confirm button, and
@@ -409,7 +409,7 @@ type SubOp = "verify" | "unsubscribe";
 type Loc = "ja" | "en";
 
 interface SubRecord {
-  "§ Id": string;
+  "Id": string;
   "Subscribed?": boolean;
   "Verified?": boolean;
   "Reference"?: string;
@@ -566,7 +566,7 @@ function subPage(
   });
 }
 
-// Look a subscriber up by its primary key (§ Id GUID). Caller must have already
+// Look a subscriber up by its primary key (Id GUID). Caller must have already
 // validated `guid` against PK_GUID_RE, so the filter string is injection-safe.
 async function lookupByGuid(guid: string, env: Env): Promise<SubRecord | null> {
   const filter = encodeURIComponent(`[${PK_COLUMN}]="${guid}"`);
@@ -645,7 +645,7 @@ async function handleSubOp(
     return subPage(loc, s.doneTitle, s.already, "");
   }
 
-  // Update by primary key (§ Id is the table's key column).
+  // Update by primary key (Id is the table's key column).
   const fields = op === "verify"
     ? { [SUBSCRIBED_FIELD]: true, [VERIFIED_FIELD]: true }
     : { [SUBSCRIBED_FIELD]: false };
