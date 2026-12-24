@@ -1,12 +1,12 @@
 ---
-draft: true
+draft: false
 hot: false
 featured: false
 oldUrl: []
 lang: en
 id: 202508a-file-saving-popup
-date: 2026-03-25 01:46:00
-last_modified: 2026-07-06 14:43:00
+date: 2026-12-24 17:14:00
+last_modified: 2026-12-24 17:14:00
 title: What should I do when the file saving popup takes up the entire screen?
 description: >-
   Here's how to adjust the size of the save destination screen that appears when
