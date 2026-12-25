@@ -2,9 +2,12 @@
   "$comment": "Written by the blog Worker's nightly cron from Search Console data (worker/hot-posts.ts). Do not edit: to mark a post hot by hand, set `hot: true` in its front matter.",
   "rule": "Up to 3 posts with the most Google search clicks over the last 28 days of data, at least 10 clicks each; and up to 2 others whose clicks grew most, with at least 10 clicks in the last 14 days and at least 2 times the 14 days before.",
   "posts": [
+    "/posts/20220216-モニターが映らない-ja/",
     "/posts/20250412-パソコンがフリーズした-初心者でもできる7つの対処法-ja/",
     "/posts/20260522-pcが重い-copilot-ja/",
     "/posts/20261020-エクスプローラー代替ツール-ja/"
   ],
-  "rising": []
+  "rising": [
+    "/posts/20261020-エクスプローラー代替ツール-ja/"
+  ]
 }
